@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f4f5f7;
+    color: #0f172a;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official A4 Risalah Document Typography & Layout */
+.paper-document {
+  font-family: 'Times New Roman', Times, serif;
+  color: #000000;
+  background: #ffffff;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm 20mm 25mm 25mm;
+  margin: 0 auto;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+  font-size: 12pt;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.photo-double-border {
+  border: 4px solid #000000;
+  padding: 3px;
+  background: #ffffff;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.photo-double-border img {
+  border: 1.5px solid #000000;
+  display: block;
+  max-height: 240px;
+  width: auto;
+  margin: 0 auto;
+  object-fit: cover;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 11.5pt;
+}
+
+.doc-table th,
+.doc-table td {
+  border: 1px solid #000000;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+
+.doc-table th {
+  background-color: #f8fafc;
+  font-weight: bold;
+  text-align: center;
+}
+
+.meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+
+.meta-table td {
+  padding: 3px 4px;
+  vertical-align: top;
+}
+
+/* Responsive Preview Scaling for Mobile Screens */
+@media screen and (max-width: 850px) {
+  .paper-document {
+    width: 100%;
+    min-width: 100%;
+    padding: 16px;
+    min-height: auto;
+    font-size: 11pt;
+  }
+}
+
+/* Official A4 Print Rules */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #print-area {
+    width: 210mm !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm 18mm 20mm;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+}

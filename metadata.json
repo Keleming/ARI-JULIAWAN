@@ -1,0 +1,10 @@
+{
+  "name": "e-Risalah DPRD Kabupaten Jembrana",
+  "description": "Sistem penyusunan risalah rapat resmi Sekretariat DPRD Kabupaten Jembrana dengan transkripsi rekaman rapat, manajemen daftar hadir 35 Anggota DPRD dan OPD, serta pratinjau cetak A4 dan ekspor Word.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

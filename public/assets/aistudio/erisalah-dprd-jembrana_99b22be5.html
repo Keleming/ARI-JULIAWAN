@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>e-Risalah DPRD Kabupaten Jembrana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Styling Khusus Kertas Risalah Resmi */
+    .paper-document {
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 20mm 20mm 25mm 25mm;
+      margin: 0 auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      font-size: 12pt;
+      line-height: 1.5;
+      box-sizing: border-box;
+    }
+
+    .photo-double-border {
+      border: 4px solid #000000;
+      padding: 3px;
+      background: #ffffff;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .photo-double-border img {
+      border: 1.5px solid #000000;
+      display: block;
+      max-height: 240px;
+      width: auto;
+      margin: 0 auto;
+      object-fit: cover;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      font-size: 11.5pt;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #000000;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+    .doc-table th {
+      background-color: #f8fafc;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      margin-bottom: 16px;
+    }
+    .meta-table td {
+      padding: 3px 4px;
+      vertical-align: top;
+    }
+
+    /* Responsive Preview Scaling untuk Layar HP */
+    @media screen and (max-width: 850px) {
+      .preview-wrapper {
+        overflow-x: auto;
+        padding: 10px;
+      }
+      .paper-document {
+        width: 100%;
+        min-width: 100%;
+        padding: 16px;
+        min-height: auto;
+        font-size: 11pt;
+      }
+    }
+
+    /* Aturan Cetak PDF Resmi A4 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        margin: 0;
+        padding: 15mm 18mm 20mm 22mm;
+        box-shadow: none;
+      }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 15mm 15mm 18mm 20mm;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Animasi Gelombang Audio */
+    .wave-bar {
+      animation: wave 1s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-20 lg:pb-6">
+
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-lg shadow">
+          <i class="fa-solid fa-gavel"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base leading-tight">e-Risalah DPRD</h1>
+          <p class="text-[11px] text-slate-300">Sekretariat DPRD Kab. Jembrana</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="resetDefaultData()" title="Reset Contoh Data" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700">
+          <i class="fa-solid fa-rotate-left sm:mr-1"></i><span class="hidden sm:inline">Reset</span>
+        </button>
+        <button onclick="exportToWord()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-file-word"></i><span>Word</span>
+        </button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i><span>PDF / Cetak</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE VIEW SWITCHER (INPUT vs PREVIEW) -->
+    <div class="lg:hidden grid grid-cols-2 border-t border-slate-800 bg-slate-950 text-xs font-semibold">
+      <button id="btn-mobile-edit" onclick="switchMobileView('edit')" class="py-2.5 text-amber-400 border-b-2 border-amber-400 flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-pen-to-square"></i> Form & Rekaman
+      </button>
+      <button id="btn-mobile-preview" onclick="switchMobileView('preview')" class="py-2.5 text-slate-400 flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-file-lines"></i> Pratinjau Dokumen
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-2 sm:px-6 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT PANEL: EDITOR & AI TRANSCRIPTION -->
+    <section id="editor-panel" class="no-print lg:col-span-5 space-y-4">
+
+      <!-- TABS NAVIGATION -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-1.5 grid grid-cols-4 gap-1 text-[11px] sm:text-xs font-semibold">
+        <button onclick="openTab('tab-audio')" id="tab-btn-audio" class="tab-btn bg-slate-900 text-white py-2 px-1 rounded-lg flex flex-col sm:flex-row items-center justify-center gap-1">
+          <i class="fa-solid fa-microphone-lines"></i><span>Rekaman AI</span>
+        </button>
+        <button onclick="openTab('tab-info')" id="tab-btn-info" class="tab-btn text-slate-600 hover:bg-slate-100 py-2 px-1 rounded-lg flex flex-col sm:flex-row items-center justify-center gap-1">
+          <i class="fa-solid fa-circle-info"></i><span>Info Rapat</span>
+        </button>
+        <button onclick="openTab('tab-isi')" id="tab-btn-isi" class="tab-btn text-slate-600 hover:bg-slate-100 py-2 px-1 rounded-lg flex flex-col sm:flex-row items-center justify-center gap-1">
+          <i class="fa-solid fa-align-left"></i><span>Isi Risalah</span>
+        </button>
+        <button onclick="openTab('tab-hadir')" id="tab-btn-hadir" class="tab-btn text-slate-600 hover:bg-slate-100 py-2 px-1 rounded-lg flex flex-col sm:flex-row items-center justify-center gap-1">
+          <i class="fa-solid fa-users"></i><span>Daftar Hadir</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: REKAMAN AUDIO & AI TRANSKRIP -->
+      <div id="tab-audio" class="tab-content bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Transkripsi Audio Sidang ke Risalah</h2>
+            <p class="text-xs text-slate-500">Mendukung rekaman langsung & file berjam-jam (auto-segmentasi 10 menit).</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">AUTO-SAVE</span>
+        </div>
+
+        <!-- API KEY OPTIONAL CONFIG -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">
+              <i class="fa-solid fa-key text-amber-500 mr-1"></i>Gemini API Key (Untuk Transkrip AI Akurat)
+            </label>
+            <button onclick="toggleApiHelp()" class="text-[11px] text-blue-600 underline">Info</button>
+          </div>
+          <input type="password" id="gemini-api-key" onchange="saveApiKey()" placeholder="Tempel AIzaSy... (Opsional jika pakai Live Mic HP)" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900" />
+          <p id="api-help-text" class="hidden text-[11px] text-slate-600 leading-relaxed">
+            Dengan API Key Gemini, file rekaman MP3/M4A/WAV berjam-jam akan otomatis dipecah per 10 menit dan ditranskrip rapi lengkap dengan nama 35 Anggota DPRD Jembrana & OPD. Tanpa API Key, Anda tetap bisa memakai tombol <b>Rekam Suara Langsung (Speech-to-Text HP)</b> secara gratis.
+          </p>
+        </div>
+
+        <!-- LIVE RECORDING BOX -->
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-400"><i class="fa-solid fa-tower-broadcast mr-1"></i>Rekam Sidang Langsung</span>
+            <span id="record-timer" class="font-mono text-sm font-bold bg-slate-950 px-2.5 py-0.5 rounded text-emerald-400">00:00:00</span>
+          </div>
+
+          <div id="wave-container" class="hidden flex items-center justify-center gap-1 h-7">
+            <div class="w-1 bg-amber-400 rounded wave-bar" style="animation-delay:0.1s"></div>
+            <div class="w-1 bg-amber-400 rounded wave-bar" style="animation-delay:0.3s"></div>
+            <div class="w-1 bg-amber-400 rounded wave-bar" style="animation-delay:0.2s"></div>
+            <div class="w-1 bg-amber-400 rounded wave-bar" style="animation-delay:0.4s"></div>
+            <div class="w-1 bg-amber-400 rounded wave-bar" style="animation-delay:0.15s"></div>
+            <span class="text-[11px] text-slate-300 ml-2">Merekam suara rapat...</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-start-rec" onclick="startRecording()" class="py-2.5 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow">
+              <i class="fa-solid fa-circle"></i> Mulai Rekam
+            </button>
+            <button id="btn-stop-rec" onclick="stopRecording()" disabled class="py-2.5 px-3 rounded-lg bg-slate-700 text-slate-400 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
+              <i class="fa-solid fa-stop"></i> Selesai & Proses
+            </button>
+          </div>
+          <p id="live-transcript-preview" class="text-[11px] text-slate-300 italic bg-slate-950/60 p-2 rounded hidden"></p>
+        </div>
+
+        <!-- UPLOAD LONG AUDIO FILE -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center space-y-2 hover:border-slate-500 transition">
+          <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 mx-auto flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-audio"></i>
+          </div>
+          <div class="text-xs font-semibold text-slate-800">Upload File Rekaman Rapat (Bisa Berjam-jam)</div>
+          <p class="text-[11px] text-slate-500">Format: MP3, WAV, M4A, OGG, WEBM. Sistem otomatis membagi rekaman panjang menjadi segmen 10 menit agar tidak gagal.</p>
+          <input type="file" id="audio-file-input" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden" />
+          <button onclick="document.getElementById('audio-file-input').click()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow">
+            <i class="fa-solid fa-upload mr-1"></i> Pilih File Rekaman dari HP/Laptop
+          </button>
+        </div>
+
+        <!-- PROCESSING PROGRESS -->
+        <div id="transcribe-status-box" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-900">
+            <span id="transcribe-status-text"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Memproses segmen audio...</span>
+            <span id="transcribe-percent">0%</span>
+          </div>
+          <div class="w-full bg-amber-200 rounded-full h-2">
+            <div id="transcribe-bar" class="bg-amber-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- QUICK FORMATTER / PARSER -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Tempel Hasil Transkrip Mentah</span>
+            <button onclick="autoFormatRawText()" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Rapikan ke Pembahasan
+            </button>
+          </div>
+          <textarea id="raw-transcript-input" rows="4" placeholder="Tempel teks transkrip rekaman di sini, lalu klik 'Rapikan ke Pembahasan' untuk memisahkan pembicara & merapikan ejaan nama Dewan/OPD..." class="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 2: INFO RAPAT & FOTO -->
+      <div id="tab-info" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h2 class="font-bold text-slate-900 text-sm sm:text-base border-b pb-2">Identitas & Foto Rapat</h2>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Dokumentasi Rapat (Bingkai Ganda)</label>
+          <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Utama Rapat</label>
+          <input type="text" id="inp-judul" oninput="syncForm()" value="RISALAH RAPAT RAPAT PARIPURNA" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">1. Jenis Rapat</label>
+            <input type="text" id="inp-jenis" oninput="syncForm()" value="Rapat Paripurna" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">2. Sifat Rapat</label>
+            <select id="inp-sifat" onchange="syncForm()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="Terbuka">Terbuka</option>
+              <option value="Tertutup">Tertutup</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">3. Hari dan Tanggal Rapat</label>
+            <input type="text" id="inp-tanggal" oninput="syncForm()" value="Kamis, 1 Oktober 2026" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">5. Waktu Pembukaan</label>
+            <input type="text" id="inp-waktu-buka" oninput="syncForm()" value="Pukul 09.30 Wita" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">4. Tempat Rapat</label>
+          <input type="text" id="inp-tempat" oninput="syncForm()" value="Ruang Rapat DPRD Kabupaten Jembrana" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">6. Acara Rapat (Satu baris satu agenda)</label>
+          <textarea id="inp-acara" oninput="syncForm()" rows="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">- Penetapan Propemperda Tahun 2027.
+- Penetapan Renja DPRD Tahun 2027.
+- Laporan Pansus HPL Gilimanuk.</textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">e. Waktu Penutupan</label>
+            <input type="text" id="inp-waktu-tutup" oninput="syncForm()" value="Pukul 12.00 Wita" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan Pimpinan Rapat</label>
+            <input type="text" id="inp-jabatan-pimpinan" oninput="syncForm()" value="Ketua DPRD Kabupaten Jembrana" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pimpinan Rapat</label>
+            <input type="text" id="inp-nama-pimpinan" oninput="syncForm()" value="Ni Made Sri Sutharmi, S.M" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 pb-2 cursor-pointer">
+              <input type="checkbox" id="inp-bsre" onchange="syncForm()" checked class="rounded text-slate-900" />
+              <span>Tampilkan Footer TTE BSrE</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ISI RISALAH (a, b, c, d) -->
+      <div id="tab-isi" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h2 class="font-bold text-slate-900 text-sm sm:text-base">Isi Jalannya Sidang</h2>
+          <button onclick="generateKesimpulanAI()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">
+            <i class="fa-solid fa-sparkles mr-1"></i>Auto Kesimpulan
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">a. Kata Pengantar Pimpinan Rapat</label>
+          <textarea id="inp-pengantar" oninput="syncForm()" rows="5" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-700">b. Pembahasan (Format: NAMA PEMBICARA: Isi)</label>
+            <button onclick="insertSpeakerModal()" class="text-[11px] font-semibold text-blue-600 hover:underline">+ Sisipkan Nama Pembicara</button>
+          </div>
+          <textarea id="inp-pembahasan" oninput="syncForm()" rows="8" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">c. Tanya Jawab</label>
+          <textarea id="inp-tanyajawab" oninput="syncForm()" rows="3" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">d. Penutup / Kesimpulan (Satu baris satu poin)</label>
+          <textarea id="inp-kesimpulan" oninput="syncForm()" rows="4" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 4: DAFTAR HADIR (35 ANGGOTA DPRD + UNDANGAN OPD/EKSEKUTIF) -->
+      <div id="tab-hadir" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+        
+        <!-- SECTION G: 35 ANGGOTA DPRD -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm">g. Daftar Hadir Pimpinan & Anggota DPRD (35 Orang)</h3>
+              <p id="rekap-dewan-badge" class="text-[11px] text-emerald-700 font-semibold">Hadir: 29 | Tidak Hadir: 6</p>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="setAllDewan(true)" class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Hadir Semua</button>
+              <button onclick="setAllDewan(false)" class="px-2 py-1 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Reset</button>
+            </div>
+          </div>
+
+          <input type="text" id="search-dewan" onkeyup="renderDewanList()" placeholder="Cari nama anggota DPRD..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg mb-2" />
+
+          <div id="dewan-checklist" class="max-h-64 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- SECTION H: UNDANGAN / EKSEKUTIF / OPD -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-xs sm:text-sm">h. Undangan / Eksekutif / OPD yang Hadir</h3>
+            <select id="inp-jenis-undangan" onchange="toggleUndanganMode()" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white font-semibold">
+              <option value="tidak_ada">Rapat Internal (Tidak Ada)</option>
+              <option value="ada">Paripurna / Rapat Kerja (Ada OPD)</option>
+            </select>
+          </div>
+
+          <div id="undangan-editor-box" class="hidden space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <p class="text-[11px] text-slate-600 font-medium">Tambah Cepat Jajaran Eksekutif / OPD Kab. Jembrana:</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="quickAddOpd('Bupati Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Bupati Jembrana</button>
+              <button onclick="quickAddOpd('Wakil Bupati Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Wakil Bupati</button>
+              <button onclick="quickAddOpd('Sekretaris Daerah Kabupaten Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Sekda</button>
+              <button onclick="quickAddOpd('Sekretaris DPRD Kabupaten Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Sekwan</button>
+              <button onclick="quickAddOpd('Kepala BPKAD Kabupaten Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Kepala BPKAD</button>
+              <button onclick="quickAddOpd('Kepala Bappeda Kabupaten Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Kepala Bappeda</button>
+              <button onclick="quickAddOpd('Kepala Dinas PMD Kabupaten Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Kadis PMD</button>
+              <button onclick="quickAddOpd('Kepala Bagian Hukum Setda Kab. Jembrana')" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100">+ Kabag Hukum</button>
+            </div>
+
+            <div class="grid grid-cols-12 gap-1.5 pt-1">
+              <input type="text" id="new-opd-nama" placeholder="Nama Pejabat (Opsional)" class="col-span-5 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded" />
+              <input type="text" id="new-opd-jabatan" placeholder="Jabatan / Instansi OPD" class="col-span-5 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded" />
+              <button onclick="addOpdRow()" class="col-span-2 bg-slate-900 text-white rounded text-xs font-bold hover:bg-slate-800">+</button>
+            </div>
+
+            <div id="opd-list-container" class="space-y-1 max-h-40 overflow-y-auto pt-1">
+              <!-- Daftar OPD yang ditambahkan -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL: LIVE PREVIEW DOKUMEN RISALAH -->
+    <section id="preview-panel" class="lg:col-span-7 preview-wrapper">
+      <div id="print-area" class="paper-document">
+        
+        <!-- FOTO DOKUMENTASI BINGKAI GANDA -->
+        <div id="doc-photo-container" class="text-center mb-5">
+          <div class="photo-double-border">
+            <img id="doc-photo-img" src="https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?auto=format&fit=crop&w=900&q=80" alt="Dokumentasi Rapat DPRD Kabupaten Jembrana" />
+          </div>
+        </div>
+
+        <!-- JUDUL KOP DOKUMEN -->
+        <div class="text-center font-bold uppercase leading-snug mb-5" style="font-size: 13pt;">
+          <div id="doc-judul">RISALAH RAPAT RAPAT PARIPURNA</div>
+          <div>DEWAN PERWAKILAN RAKYAT DAERAH</div>
+          <div>KABUPATEN JEMBRANA</div>
+        </div>
+
+        <div class="font-bold underline mb-2">RISALAH RAPAT PARIPURNA</div>
+
+        <!-- TABEL IDENTITAS 1 - 6 -->
+        <table class="meta-table">
+          <tr>
+            <td style="width: 24px;">1.</td>
+            <td style="width: 195px;">Jenis Rapat</td>
+            <td style="width: 14px;">:</td>
+            <td id="doc-jenis">Rapat Paripurna</td>
+          </tr>
+          <tr>
+            <td>2.</td>
+            <td>Sifat Rapat</td>
+            <td>:</td>
+            <td id="doc-sifat">Terbuka</td>
+          </tr>
+          <tr>
+            <td>3.</td>
+            <td>Hari dan Tanggal Rapat</td>
+            <td>:</td>
+            <td id="doc-tanggal">Kamis, 1 Oktober 2026</td>
+          </tr>
+          <tr>
+            <td>4.</td>
+            <td>Tempat Rapat</td>
+            <td>:</td>
+            <td id="doc-tempat">Ruang Rapat DPRD Kabupaten Jembrana</td>
+          </tr>
+          <tr>
+            <td>5.</td>
+            <td>Waktu Pembukaan Rapat</td>
+            <td>:</td>
+            <td id="doc-waktu-buka">Pukul 09.30 Wita</td>
+          </tr>
+          <tr>
+            <td>6.</td>
+            <td>Acara Rapat</td>
+            <td>:</td>
+            <td id="doc-acara" style="white-space: pre-line;"></td>
+          </tr>
+        </table>
+
+        <!-- BAGIAN A: KATA PENGANTAR -->
+        <div class="mt-4">
+          <div class="font-bold">a. Kata Pengantar Pimpinan Rapat</div>
+          <div id="doc-pengantar" class="mt-1 text-justify" style="white-space: pre-line; padding-left: 18px;"></div>
+        </div>
+
+        <!-- BAGIAN B: PEMBAHASAN -->
+        <div class="mt-4">
+          <div class="font-bold">b. Pembahasan.</div>
+          <div id="doc-pembahasan" class="mt-1 space-y-2.5 text-justify" style="padding-left: 18px;"></div>
+        </div>
+
+        <!-- BAGIAN C: TANYA JAWAB -->
+        <div class="mt-4">
+          <div class="font-bold">c. TANYA JAWAB:</div>
+          <div id="doc-tanyajawab" class="mt-1 space-y-2 text-justify" style="padding-left: 18px;"></div>
+        </div>
+
+        <!-- BAGIAN D: PENUTUP / KESIMPULAN -->
+        <div class="mt-4">
+          <div class="font-bold">d. Penutup/Kesimpulan</div>
+          <ol id="doc-kesimpulan" class="list-decimal mt-1 space-y-1 text-justify" style="padding-left: 36px;"></ol>
+        </div>
+
+        <!-- BAGIAN E, F, G -->
+        <table class="meta-table mt-4">
+          <tr>
+            <td style="width: 24px;" class="font-bold">e.</td>
+            <td style="width: 195px;" class="font-bold">Waktu Penutupan Rapat</td>
+            <td style="width: 14px;">:</td>
+            <td id="doc-waktu-tutup">Pukul 12.00 Wita</td>
+          </tr>
+          <tr>
+            <td class="font-bold">f.</td>
+            <td class="font-bold">Pimpinan Rapat</td>
+            <td>:</td>
+            <td>
+              <div id="doc-jabatan-pimpinan">Ketua DPRD Kabupaten Jembrana</div>
+              <div>(<span id="doc-nama-pimpinan-inline">Ni Made Sri Sutharmi, S.M</span>)</div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="mt-2 text-justify">
+          <span class="font-bold">g. Jumlah dan nama Anggota yang menandatangani daftar hadir:</span>
+          <span id="doc-rekap-hadir-text"></span>
+        </div>
+
+        <!-- TABEL 35 ANGGOTA DPRD -->
+        <table class="doc-table mt-3">
+          <thead>
+            <tr>
+              <th style="width: 42px;">No</th>
+              <th>Nama</th>
+              <th style="width: 120px;">Jabatan</th>
+              <th style="width: 115px;">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="doc-tbody-dewan">
+            <!-- Diisi otomatis -->
+          </tbody>
+        </table>
+
+        <!-- BAGIAN H: UNDANGAN / TAMU / OPD -->
+        <div class="mt-4">
+          <span class="font-bold">h. Undangan/Tamu yang hadir:</span>
+          <span id="doc-undangan-summary">Tidak Ada.</span>
+          <div id="doc-undangan-table-wrap" class="hidden mt-2">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th style="width: 42px;">No</th>
+                  <th>Nama</th>
+                  <th>Jabatan / Instansi</th>
+                  <th style="width: 100px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="doc-tbody-undangan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BLOK TANDA TANGAN PIMPINAN RAPAT -->
+        <div class="mt-10 flex justify-end">
+          <div class="text-center" style="width: 260px;">
+            <div class="font-bold">PIMPINAN RAPAT</div>
+            <div class="font-bold uppercase" id="doc-ttd-jabatan">KETUA DPRD,</div>
+            <div style="height: 68px;"></div>
+            <div class="font-bold underline" id="doc-ttd-nama">Ni Made Sri Sutharmi, S.M</div>
+          </div>
+        </div>
+
+        <!-- FOOTER SERTIFIKASI ELEKTRONIK BSrE -->
+        <div id="doc-bsre-footer" class="mt-10 pt-2 border-t border-slate-400 flex items-center gap-2 text-[8.5pt] text-slate-600">
+          <div class="px-1.5 py-0.5 border border-slate-500 font-bold text-[7.5pt] leading-tight text-center">
+            Balai<br/>Sertifikasi<br/>Elektronik
+          </div>
+          <div>
+            Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Sertifikasi Elektronik (BSrE), BSSN.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL SISIPKAN NAMA PEMBICARA -->
+  <div id="speaker-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-sm">Sisipkan Nama Pembicara ke Transkrip</h3>
+        <button onclick="closeSpeakerModal()" class="text-slate-500 hover:text-black"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-1.5 max-h-72 overflow-y-auto text-xs" id="speaker-quick-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // DATABASE PATEN 35 PIMPINAN & ANGGOTA DPRD KABUPATEN JEMBRANA
+    const DEFAULT_DEWAN = [
+      { no: 1, nama: "Ni Made Sri Sutharmi, S.M", jabatan: "Ketua", hadir: true },
+      { no: 2, nama: "I Made Sabda, S.M", jabatan: "Wakil Ketua", hadir: false },
+      { no: 3, nama: "Drs. I Wayan Wardana", jabatan: "Wakil Ketua", hadir: false },
+      { no: 4, nama: "I Dewa Putu Merta Yasa, S.T", jabatan: "Anggota", hadir: true },
+      { no: 5, nama: "I Made Putu Yudha Baskara, S.AP", jabatan: "Anggota", hadir: true },
+      { no: 6, nama: "I Putu Sudiasa", jabatan: "Anggota", hadir: true },
+      { no: 7, nama: "H. Adrimin", jabatan: "Anggota", hadir: true },
+      { no: 8, nama: "H. Sajidin", jabatan: "Anggota", hadir: true },
+      { no: 9, nama: "I Made Gangga Paribasa, S.M", jabatan: "Anggota", hadir: true },
+      { no: 10, nama: "I Ketut Wijaya", jabatan: "Anggota", hadir: true },
+      { no: 11, nama: "Luh Putu Diah Puspayanthi, SH.,M.M", jabatan: "Anggota", hadir: true },
+      { no: 12, nama: "Hasbil Ma'ani, S.Pd", jabatan: "Anggota", hadir: true },
+      { no: 13, nama: "Ni Komang Sri Kendel, S.P", jabatan: "Anggota", hadir: true },
+      { no: 14, nama: "Firlinand Taufieq", jabatan: "Anggota", hadir: false },
+      { no: 15, nama: "I Ketut Suastika, S.Sos., MH", jabatan: "Anggota", hadir: true },
+      { no: 16, nama: "I Made Supartika", jabatan: "Anggota", hadir: true },
+      { no: 17, nama: "I Wayan Suparta", jabatan: "Anggota", hadir: true },
+      { no: 18, nama: "I Gede Riawa", jabatan: "Anggota", hadir: true },
+      { no: 19, nama: "H. Hairul Adib", jabatan: "Anggota", hadir: false },
+      { no: 20, nama: "Ni Wayan Wirti, S.H", jabatan: "Anggota", hadir: true },
+      { no: 21, nama: "I Nyoman Sudiasa, SH", jabatan: "Anggota", hadir: true },
+      { no: 22, nama: "I Ketut Sadwi Darmawan, SE", jabatan: "Anggota", hadir: false },
+      { no: 23, nama: "Ni Made Artini, S.M", jabatan: "Anggota", hadir: true },
+      { no: 24, nama: "I Komang Gde Leon Satriana Wijaya, S.M", jabatan: "Anggota", hadir: true },
+      { no: 25, nama: "I Gusti Putu Putra Legawa, A.Md., Keu", jabatan: "Anggota", hadir: true },
+      { no: 26, nama: "I Gede Putu Suegardana Cita, SE", jabatan: "Anggota", hadir: true },
+      { no: 27, nama: "I Nyoman Trisna Wirayudha, SH", jabatan: "Anggota", hadir: true },
+      { no: 28, nama: "I Kadek Sadnyana", jabatan: "Anggota", hadir: true },
+      { no: 29, nama: "I Dewa Komang Wiratnadi, ST", jabatan: "Anggota", hadir: true },
+      { no: 30, nama: "I Kade Joni Asmara Adi Putra, S.AP", jabatan: "Anggota", hadir: true },
+      { no: 31, nama: "Ir. I Ketut Suastika Yasa", jabatan: "Anggota", hadir: true },
+      { no: 32, nama: "Adi Oktariana", jabatan: "Anggota", hadir: true },
+      { no: 33, nama: "I Nengah Budiasa", jabatan: "Anggota", hadir: true },
+      { no: 34, nama: "H. Muhamad Yunus", jabatan: "Anggota", hadir: true },
+      { no: 35, nama: "I Gusti Putu Wiradi", jabatan: "Anggota", hadir: false }
+    ];
+
+    const DEFAULT_PENGANTAR = `Yth. Sdr. Pimpinan dan Anggota DPRD Kabupaten Jembrana;
+Sdr. Sekwan beserta Staf yang kami hormati pula.
+
+Om Swastyastu
+Assalamu'alaikum Warohmatulohi Wabarokatuh
+Salam Sejahtera
+
+Terlebih dahulu sebelum pertemuan ini kita mulai, marilah kita panjatkan puji syukur kehadapan Tuhan Yang Maha Esa/Ida Sanghyang Widhi Wasa, oleh karena berkat rahmat dan karunia-Nya kita dapat bertemu kembali dalam Rapat Paripurna hari ini.
+
+Saudara - saudara sekalian yang saya hormati;
+Demikianlah Agenda Rapat Paripurna yang perlu kita bahas pada hari ini, selanjutnya saya mohon pendapat Saudara - saudara sekalian apakah agenda tersebut dapat disetujui?
+Pimpinan rapat : Terima kasih.....Tok.`;
+
+    const DEFAULT_PEMBAHASAN = `PIMPINAN RAPAT:
+Terima kasih. Kita lanjut ke agenda berikutnya, Bapak/Ibu, yaitu penyampaian rancangan kerja DPRD Tahun 2027. Untuk itu, Pak Kabag, silakan membacakan hasil kerja yang sudah diinput atau diberikan oleh masing-masing AKD.
+
+Sukri, S.Sos (Kepala Bagian Persidangan dan Perundang-undangan):
+Terima kasih, Ibu Ketua. Om Swastiastu. Assalamualaikum warahmatullahi wabarakatuh. Saya laporkan Renja DPRD dihimpun dari Renja alat kelengkapan DPRD dan telah dilakukan harmonisasi oleh Sekretariat DPRD serta disampaikan di Banggar.
+
+FORUM RAPAT:
+Sepakat.`;
+
+    const DEFAULT_TANYAJAWAB = `H. Muhamad Yunus :
+Izin Pimpinan, menyampaikan masukan terkait penjadwalan dan sinkronisasi anggaran kegiatan Dewan agar berjalan lancar sesuai ketentuan.
+
+PIMPINAN RAPAT:
+Baik, terima kasih atas masukannya. Nanti akan kita koordinasikan bersama Banggar dan Sekretariat DPRD.`;
+
+    const DEFAULT_KESIMPULAN = `Pimpinan dan Anggota DPRD Kabupaten Jembrana menyepakati menetapkan Rencana Kerja DPRD Kabupaten Jembrana Tahun 2027.
+Pimpinan dan Anggota DPRD Kabupaten Jembrana menyepakati menetapkan Program Pembentukan Perda Kabupaten Jembrana Tahun 2027.
+Pansus HPL Gilimanuk telah menyampaikan hasil kerjanya di Rapat Paripurna.
+Dari Laporan Pansus HPL Gilimanuk, Pimpinan dan Anggota DPRD Kabupaten Jembrana sepakat menyetujui usulan Bupati untuk melepaskan sebagian HPL Gilimanuk. Hasil kesepakatan dituangkan dalam Keputusan DPRD untuk nantinya disampaikan kepada Bupati Jembrana.`;
+
+    let state = {
+      dewan: JSON.parse(JSON.stringify(DEFAULT_DEWAN)),
+      undangan: [],
+      photoDataUrl: ""
+    };
+
+    // INIT
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedApiKey = localStorage.getItem("erisalah_gemini_key");
+      if (savedApiKey) document.getElementById("gemini-api-key").value = savedApiKey;
+
+      const savedState = localStorage.getItem("erisalah_jembrana_state_v1");
+      if (savedState) {
+        try {
+          const parsed = JSON.parse(savedState);
+          state.dewan = parsed.dewan || JSON.parse(JSON.stringify(DEFAULT_DEWAN));
+          state.undangan = parsed.undangan || [];
+          state.photoDataUrl = parsed.photoDataUrl || "";
+          if (parsed.fields) {
+            Object.keys(parsed.fields).forEach(id => {
+              const el = document.getElementById(id);
+              if (el) {
+                if (el.type === "checkbox") el.checked = parsed.fields[id];
+                else el.value = parsed.fields[id];
+              }
+            });
+          }
+        } catch (e) { console.error(e); }
+      } else {
+        document.getElementById("inp-pengantar").value = DEFAULT_PENGANTAR;
+        document.getElementById("inp-pembahasan").value = DEFAULT_PEMBAHASAN;
+        document.getElementById("inp-tanyajawab").value = DEFAULT_TANYAJAWAB;
+        document.getElementById("inp-kesimpulan").value = DEFAULT_KESIMPULAN;
+      }
+
+      if (state.photoDataUrl) {
+        document.getElementById("doc-photo-img").src = state.photoDataUrl;
+      }
+
+      toggleUndanganMode(false);
+      renderDewanList();
+      renderOpdList();
+      syncForm();
+    });
+
+    function saveState() {
+      const fieldIds = [
+        "inp-judul", "inp-jenis", "inp-sifat", "inp-tanggal", "inp-waktu-buka",
+        "inp-tempat", "inp-acara", "inp-waktu-tutup", "inp-jabatan-pimpinan",
+        "inp-nama-pimpinan", "inp-bsre", "inp-pengantar", "inp-pembahasan",
+        "inp-tanyajawab", "inp-kesimpulan", "inp-jenis-undangan"
+      ];
+      const fields = {};
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) fields[id] = el.type === "checkbox" ? el.checked : el.value;
+      });
+      localStorage.setItem("erisalah_jembrana_state_v1", JSON.stringify({
+        dewan: state.dewan,
+        undangan: state.undangan,
+        photoDataUrl: state.photoDataUrl,
+        fields
+      }));
+    }
+
+    function resetDefaultData() {
+      if (!confirm("Kembalikan isi form ke contoh bawaan Risalah Paripurna?")) return;
+      localStorage.removeItem("erisalah_jembrana_state_v1");
+      location.reload();
+    }
+
+    // NAVIGATION TABS & MOBILE SWITCH
+    function openTab(tabId) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("bg-slate-900", "text-white");
+        btn.classList.add("text-slate-600", "hover:bg-slate-100");
+      });
+      const activeBtn = document.getElementById("tab-btn-" + tabId.replace("tab-", ""));
+      activeBtn.classList.add("bg-slate-900", "text-white");
+      activeBtn.classList.remove("text-slate-600", "hover:bg-slate-100");
+    }
+
+    function switchMobileView(view) {
+      const editor = document.getElementById("editor-panel");
+      const preview = document.getElementById("preview-panel");
+      const btnEdit = document.getElementById("btn-mobile-edit");
+      const btnPrev = document.getElementById("btn-mobile-preview");
+
+      if (view === "edit") {
+        editor.classList.remove("hidden");
+        preview.classList.add("hidden", "lg:block");
+        btnEdit.classList.add("text-amber-400", "border-b-2", "border-amber-400");
+        btnEdit.classList.remove("text-slate-400");
+        btnPrev.classList.remove("text-amber-400", "border-b-2", "border-amber-400");
+        btnPrev.classList.add("text-slate-400");
+      } else {
+        editor.classList.add("hidden", "lg:block");
+        preview.classList.remove("hidden");
+        btnPrev.classList.add("text-amber-400", "border-b-2", "border-amber-400");
+        btnPrev.classList.remove("text-slate-400");
+        btnEdit.classList.remove("text-amber-400", "border-b-2", "border-amber-400");
+        btnEdit.classList.add("text-slate-400");
+      }
+    }
+
+    // TERBILANG ANGKA INDONESIA
+    function terbilang(n) {
+      const satuan = ["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+      if (n < 12) return satuan[n];
+      if (n < 20) return terbilang(n - 10) + " belas";
+      if (n < 100) {
+        const puluh = Math.floor(n / 10);
+        const sisa = n % 10;
+        return terbilang(puluh) + " puluh" + (sisa > 0 ? " " + terbilang(sisa) : "");
+      }
+      return String(n);
+    }
+
+    // FORMAT DIALOG PEMBICARA AGAR BOLD NAMA PEMBICARANYA
+    function formatDialogHtml(rawText) {
+      if (!rawText.trim()) return "<p>-</p>";
+      const lines = rawText.split(/\n\s*\n/);
+      return lines.map(block => {
+        const colonIdx = block.indexOf(":");
+        if (colonIdx > 0 && colonIdx < 85) {
+          const speaker = block.substring(0, colonIdx + 1);
+          const speech = block.substring(colonIdx + 1).trim();
+          return `<div><div class="font-bold">${escapeHtml(speaker)}</div><div>${escapeHtml(speech)}</div></div>`;
+        }
+        return `<p>${escapeHtml(block)}</p>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // SYNC FORM TO LIVE DOCUMENT PREVIEW
+    function syncForm() {
+      document.getElementById("doc-judul").textContent = document.getElementById("inp-judul").value;
+      document.getElementById("doc-jenis").textContent = document.getElementById("inp-jenis").value;
+      document.getElementById("doc-sifat").textContent = document.getElementById("inp-sifat").value;
+      document.getElementById("doc-tanggal").textContent = document.getElementById("inp-tanggal").value;
+      document.getElementById("doc-tempat").textContent = document.getElementById("inp-tempat").value;
+      document.getElementById("doc-waktu-buka").textContent = document.getElementById("inp-waktu-buka").value;
+      document.getElementById("doc-acara").textContent = document.getElementById("inp-acara").value;
+
+      document.getElementById("doc-pengantar").textContent = document.getElementById("inp-pengantar").value;
+      document.getElementById("doc-pembahasan").innerHTML = formatDialogHtml(document.getElementById("inp-pembahasan").value);
+      document.getElementById("doc-tanyajawab").innerHTML = formatDialogHtml(document.getElementById("inp-tanyajawab").value);
+
+      const kesimpulanLines = document.getElementById("inp-kesimpulan").value.split("\n").map(l => l.trim()).filter(Boolean);
+      document.getElementById("doc-kesimpulan").innerHTML = kesimpulanLines.map(item => `<li>${escapeHtml(item.replace(/^\d+\.\s*/, ""))}</li>`).join("");
+
+      document.getElementById("doc-waktu-tutup").textContent = document.getElementById("inp-waktu-tutup").value;
+      const jabPimp = document.getElementById("inp-jabatan-pimpinan").value;
+      const namaPimp = document.getElementById("inp-nama-pimpinan").value;
+      document.getElementById("doc-jabatan-pimpinan").textContent = jabPimp;
+      document.getElementById("doc-nama-pimpinan-inline").textContent = namaPimp;
+      document.getElementById("doc-ttd-nama").textContent = namaPimp;
+
+      const bsreChecked = document.getElementById("inp-bsre").checked;
+      document.getElementById("doc-bsre-footer").style.display = bsreChecked ? "flex" : "none";
+
+      renderDocTables();
+      saveState();
+    }
+
+    // RENDER DAFTAR HADIR 35 ANGGOTA DPRD
+    function renderDewanList() {
+      const q = document.getElementById("search-dewan").value.toLowerCase();
+      const container = document.getElementById("dewan-checklist");
+      container.innerHTML = "";
+
+      state.dewan.forEach((item, idx) => {
+        if (q && !item.nama.toLowerCase().includes(q)) return;
+        const row = document.createElement("label");
+        row.className = "flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 cursor-pointer";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${item.hadir ? "checked" : ""} onchange="toggleDewan(${idx})" class="w-4 h-4 rounded text-emerald-600" />
+            <div>
+              <div class="font-semibold text-slate-800">${item.no}. ${item.nama}</div>
+              <div class="text-[10px] text-slate-500">${item.jabatan}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.hadir ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
+            ${item.hadir ? "Hadir" : "Tidak Hadir"}
+          </span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleDewan(idx) {
+      state.dewan[idx].hadir = !state.dewan[idx].hadir;
+      renderDewanList();
+      renderDocTables();
+      saveState();
+    }
+
+    function setAllDewan(status) {
+      state.dewan.forEach(d => d.hadir = status);
+      renderDewanList();
+      renderDocTables();
+      saveState();
+    }
+
+    // UNDANGAN / EKSEKUTIF / OPD
+    function toggleUndanganMode(shouldSave = true) {
+      const mode = document.getElementById("inp-jenis-undangan").value;
+      const box = document.getElementById("undangan-editor-box");
+      if (mode === "ada") box.classList.remove("hidden");
+      else box.classList.add("hidden");
+      renderDocTables();
+      if (shouldSave) saveState();
+    }
+
+    function quickAddOpd(jabatan) {
+      state.undangan.push({ nama: "-", jabatan: jabatan, ket: "Hadir" });
+      renderOpdList();
+      renderDocTables();
+      saveState();
+    }
+
+    function addOpdRow() {
+      const nama = document.getElementById("new-opd-nama").value.trim() || "-";
+      const jabatan = document.getElementById("new-opd-jabatan").value.trim();
+      if (!jabatan) return alert("Isi jabatan atau nama OPD terlebih dahulu.");
+      state.undangan.push({ nama, jabatan, ket: "Hadir" });
+      document.getElementById("new-opd-nama").value = "";
+      document.getElementById("new-opd-jabatan").value = "";
+      renderOpdList();
+      renderDocTables();
+      saveState();
+    }
+
+    function removeOpdRow(idx) {
+      state.undangan.splice(idx, 1);
+      renderOpdList();
+      renderDocTables();
+      saveState();
+    }
+
+    function renderOpdList() {
+      const container = document.getElementById("opd-list-container");
+      container.innerHTML = state.undangan.map((u, idx) => `
+        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-slate-200 text-xs">
+          <div>
+            <span class="font-semibold">${idx + 1}. ${u.jabatan}</span>
+            ${u.nama !== "-" ? `<span class="text-slate-500"> (${u.nama})</span>` : ""}
+          </div>
+          <button onclick="removeOpdRow(${idx})" class="text-rose-600 hover:text-rose-800 px-1.5"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join("");
+    }
+
+    function renderDocTables() {
+      const total = state.dewan.length;
+      const hadirCount = state.dewan.filter(d => d.hadir).length;
+      const tidakHadirCount = total - hadirCount;
+
+      document.getElementById("rekap-dewan-badge").textContent = `Hadir: ${hadirCount} | Tidak Hadir: ${tidakHadirCount}`;
+      document.getElementById("doc-rekap-hadir-text").textContent =
+        ` dari ${total} (${terbilang(total)}) Pimpinan dan Anggota DPRD, yang hadir sebanyak ${hadirCount} (${terbilang(hadirCount)}) orang dan tidak hadir ${tidakHadirCount} (${terbilang(tidakHadirCount)}) orang. Daftar Hadir Anggota sebagai berikut:`;
+
+      const tbody = document.getElementById("doc-tbody-dewan");
+      tbody.innerHTML = state.dewan.map(d => `
+        <tr>
+          <td class="text-center">${d.no}.</td>
+          <td>${escapeHtml(d.nama)}</td>
+          <td>${escapeHtml(d.jabatan)}</td>
+          <td class="text-center">${d.hadir ? "Hadir" : "Tidak Hadir"}</td>
+        </tr>
+      `).join("");
+
+      const mode = document.getElementById("inp-jenis-undangan").value;
+      const sumEl = document.getElementById("doc-undangan-summary");
+      const wrapEl = document.getElementById("doc-undangan-table-wrap");
+      const tbodyOpd = document.getElementById("doc-tbody-undangan");
+
+      if (mode === "tidak_ada" || state.undangan.length === 0) {
+        sumEl.textContent = " Tidak Ada.";
+        wrapEl.classList.add("hidden");
+      } else {
+        sumEl.textContent = ` Sebanyak ${state.undangan.length} (${terbilang(state.undangan.length)}) orang dari jajaran Eksekutif / Perangkat Daerah Kabupaten Jembrana, sebagai berikut:`;
+        wrapEl.classList.remove("hidden");
+        tbodyOpd.innerHTML = state.undangan.map((u, idx) => `
+          <tr>
+            <td class="text-center">${idx + 1}.</td>
+            <td>${escapeHtml(u.nama)}</td>
+            <td>${escapeHtml(u.jabatan)}</td>
+            <td class="text-center">${escapeHtml(u.ket)}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // PHOTO UPLOAD
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.photoDataUrl = ev.target.result;
+        document.getElementById("doc-photo-img").src = state.photoDataUrl;
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // SPEAKER HELPER MODAL
+    function insertSpeakerModal() {
+      const list = document.getElementById("speaker-quick-list");
+      const extras = [
+        "PIMPINAN RAPAT",
+        "FORUM RAPAT",
+        "Sukri, S.Sos (Kepala Bagian Persidangan dan Perundang-undangan)",
+        "Bupati Jembrana",
+        "Wakil Bupati Jembrana",
+        "Sekretaris Daerah Kabupaten Jembrana",
+        "Sekretaris DPRD Kabupaten Jembrana"
+      ];
+      const all = [...extras, ...state.dewan.map(d => d.nama)];
+      list.innerHTML = all.map(name => `
+        <button onclick="appendSpeaker('${name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded hover:bg-slate-100 border border-slate-200 font-medium">
+          ${name}
+        </button>
+      `).join("");
+      document.getElementById("speaker-modal").classList.remove("hidden");
+    }
+
+    function closeSpeakerModal() {
+      document.getElementById("speaker-modal").classList.add("hidden");
+    }
+
+    function appendSpeaker(name) {
+      const box = document.getElementById("inp-pembahasan");
+      box.value += `\n\n${name}:\n`;
+      closeSpeakerModal();
+      box.focus();
+      syncForm();
+    }
+
+    // =========================================================
+    // FITUR REKAMAN LANGSUNG & TRANSKRIP AUDIO BERJAM-JAM
+    // =========================================================
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordInterval = null;
+    let recordSeconds = 0;
+    let speechRecognition = null;
+
+    function toggleApiHelp() {
+      document.getElementById("api-help-text").classList.toggle("hidden");
+    }
+
+    function saveApiKey() {
+      localStorage.setItem("erisalah_gemini_key", document.getElementById("gemini-api-key").value.trim());
+    }
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const apiKey = document.getElementById("gemini-api-key").value.trim();
+          if (apiKey && blob.size > 0) {
+            await processAudioBlobWithChunking(blob, "rekaman_langsung.webm");
+          }
+        };
+
+        mediaRecorder.start(5000);
+        recordSeconds = 0;
+        document.getElementById("wave-container").classList.remove("hidden");
+        document.getElementById("btn-start-rec").disabled = true;
+        document.getElementById("btn-start-rec").classList.add("opacity-50");
+        document.getElementById("btn-stop-rec").disabled = false;
+        document.getElementById("btn-stop-rec").classList.remove("bg-slate-700", "text-slate-400", "cursor-not-allowed");
+        document.getElementById("btn-stop-rec").classList.add("bg-emerald-600", "text-white");
+
+        recordInterval = setInterval(() => {
+          recordSeconds++;
+          const hrs = String(Math.floor(recordSeconds / 3600)).padStart(2, "0");
+          const mins = String(Math.floor((recordSeconds % 3600) / 60)).padStart(2, "0");
+          const secs = String(recordSeconds % 60).padStart(2, "0");
+          document.getElementById("record-timer").textContent = `${hrs}:${mins}:${secs}`;
+        }, 1000);
+
+        // Live Web Speech API fallback (langsung muncul teks saat bicara di HP)
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          speechRecognition = new SpeechRec();
+          speechRecognition.lang = "id-ID";
+          speechRecognition.continuous = true;
+          speechRecognition.interimResults = true;
+          const liveBox = document.getElementById("live-transcript-preview");
+          liveBox.classList.remove("hidden");
+
+          speechRecognition.onresult = event => {
+            let finalStr = "";
+            let interimStr = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              if (event.results[i].isFinal) finalStr += event.results[i][0].transcript + " ";
+              else interimStr += event.results[i][0].transcript;
+            }
+            liveBox.textContent = "Live: " + (finalStr || interimStr);
+            if (finalStr) {
+              const rawBox = document.getElementById("raw-transcript-input");
+              rawBox.value += finalStr;
+            }
+          };
+          speechRecognition.start();
+        }
+      } catch (err) {
+        alert("Izin mikrofon ditolak atau browser tidak mendukung perekaman: " + err.message);
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      if (speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+      }
+      clearInterval(recordInterval);
+      document.getElementById("wave-container").classList.add("hidden");
+      document.getElementById("btn-start-rec").disabled = false;
+      document.getElementById("btn-start-rec").classList.remove("opacity-50");
+      document.getElementById("btn-stop-rec").disabled = true;
+      document.getElementById("btn-stop-rec").classList.add("bg-slate-700", "text-slate-400", "cursor-not-allowed");
+      document.getElementById("btn-stop-rec").classList.remove("bg-emerald-600", "text-white");
+    }
+
+    async function handleAudioUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      if (!apiKey) {
+        alert("Untuk mentranskrip file rekaman MP3/M4A/WAV secara otomatis, silakan tempel Gemini API Key terlebih dahulu di kolom atas.");
+        return;
+      }
+      await processAudioBlobWithChunking(file, file.name);
+    }
+
+    // PEMECAH FILE AUDIO PANJANG (CHUNKING PER ~8 MB / 10 MENIT) AGAR REKAMAN BERJAM-JAM AMAN
+    async function processAudioBlobWithChunking(blob, fileName) {
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      const statusBox = document.getElementById("transcribe-status-box");
+      const statusText = document.getElementById("transcribe-status-text");
+      const statusPct = document.getElementById("transcribe-percent");
+      const statusBar = document.getElementById("transcribe-bar");
+
+      statusBox.classList.remove("hidden");
+
+      const CHUNK_SIZE = 7 * 1024 * 1024; // 7 MB per segmen agar aman di browser HP
+      const totalChunks = Math.max(1, Math.ceil(blob.size / CHUNK_SIZE));
+      const daftarNamaDewan = state.dewan.map(d => d.nama).join(", ");
+
+      let combinedResult = "";
+
+      for (let i = 0; i < totalChunks; i++) {
+        const pct = Math.round(((i) / totalChunks) * 100);
+        statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Mentranskrip segmen ${i + 1} dari ${totalChunks} (${fileName})...`;
+        statusPct.textContent = pct + "%";
+        statusBar.style.width = pct + "%";
+
+        const slice = blob.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE, blob.type || "audio/mp3");
+        const base64Audio = await blobToBase64(slice);
+
+        const prompt = `Anda adalah Notulis Resmi Sekretariat DPRD Kabupaten Jembrana.
+Transkripsikan rekaman audio rapat ini ke dalam Bahasa Indonesia baku untuk dokumen Risalah Rapat DPRD Kabupaten Jembrana.
+Aturan format wajib:
+1. Pisahkan setiap pergantian pembicara dengan baris kosong.
+2. Tulis nama pembicara dengan huruf kapital atau nama lengkap beserta gelar diikuti tanda titik dua (contoh: PIMPINAN RAPAT:, Sukri, S.Sos:, I Ketut Suastika, S.Sos., MH:, Bupati Jembrana:, FORUM RAPAT:).
+3. Referensi nama 35 Anggota DPRD Jembrana yang benar: ${daftarNamaDewan}.
+4. Rapikan kata-kata gumaman lisan menjadi kalimat risalah dinas yang rapi tanpa menghilangkan substansi pembicaraan.`;
+
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: blob.type || "audio/mp3", data: base64Audio } }
+                ]
+              }]
+            })
+          });
+
+          const data = await resp.json();
+          if (data.error) throw new Error(data.error.message);
+          const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          combinedResult += (combinedResult ? "\n\n" : "") + textOut.trim();
+        } catch (err) {
+          alert(`Gagal memproses segmen ${i + 1}: ` + err.message);
+          break;
+        }
+      }
+
+      statusPct.textContent = "100%";
+      statusBar.style.width = "100%";
+      statusText.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Transkripsi selesai!`;
+
+      if (combinedResult) {
+        document.getElementById("raw-transcript-input").value = combinedResult;
+        const pembBox = document.getElementById("inp-pembahasan");
+        pembBox.value = (pembBox.value ? pembBox.value + "\n\n" : "") + combinedResult;
+        syncForm();
+        openTab("tab-isi");
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function autoFormatRawText() {
+      const raw = document.getElementById("raw-transcript-input").value.trim();
+      if (!raw) return alert("Tempel teks transkrip mentah terlebih dahulu.");
+      const pembBox = document.getElementById("inp-pembahasan");
+      pembBox.value = (pembBox.value ? pembBox.value + "\n\n" : "") + raw;
+      syncForm();
+      openTab("tab-isi");
+    }
+
+    async function generateKesimpulanAI() {
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      const pembahasan = document.getElementById("inp-pembahasan").value.trim();
+      if (!apiKey) return alert("Isi Gemini API Key di tab Rekaman AI untuk membuat kesimpulan otomatis.");
+      if (!pembahasan) return alert("Isi bagian Pembahasan terlebih dahulu.");
+
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Buatlah 3 sampai 5 poin Kesimpulan Rapat Paripurna DPRD Kabupaten Jembrana yang formal, ringkas, dan resmi berdasarkan teks pembahasan berikut. Tulis satu poin per baris tanpa nomor urut di depannya:\n\n${pembahasan}`
+              }]
+            }]
+          })
+        });
+        const data = await resp.json();
+        const out = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (out) {
+          document.getElementById("inp-kesimpulan").value = out.trim();
+          syncForm();
+        }
+      } catch (e) {
+        alert("Gagal membuat kesimpulan: " + e.message);
+      }
+    }
+
+    // EXPORT KE MICROSOFT WORD (.DOC) AGAR MUDAH DIEDIT ULANG DI HP/LAPTOP
+    function exportToWord() {
+      const content = document.getElementById("print-area").innerHTML;
+      const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Risalah Rapat DPRD Kabupaten Jembrana</title>
+      <style>
+        body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.5; }
+        table { border-collapse: collapse; width: 100%; }
+        .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px; }
+        .meta-table td { border: none; padding: 3px; }
+      </style></head><body>`;
+      const footer = "</body></html>";
+      const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(header + content + footer);
+      const fileDownload = document.createElement("a");
+      document.body.appendChild(fileDownload);
+      fileDownload.href = source;
+      const tgl = document.getElementById("inp-tanggal").value.replace(/[^a-zA-Z0-9]/g, "_");
+      fileDownload.download = `RISALAH_DPRD_JEMBRANA_${tgl}.doc`;
+      fileDownload.click();
+      document.body.removeChild(fileDownload);
+    }
+  </script>
+</body>
+</html>
